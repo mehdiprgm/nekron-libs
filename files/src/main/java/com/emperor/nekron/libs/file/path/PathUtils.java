@@ -1,5 +1,7 @@
 package com.emperor.nekron.libs.file.path;
 
+import com.emperor.nekron.libs.file.path.enums.HomeDirectory;
+import com.emperor.nekron.libs.file.path.enums.ParentPath;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -15,41 +17,10 @@ import java.nio.file.Path;
  * Apache Commons IO and Lang libraries for robust path operations.</p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 5.0
+ * @version 6.0
  * @since 21
  */
 public class PathUtils {
-    private static boolean isPathRoot(String path) {
-        for (File root : File.listRoots()) {
-            if (path.equals(root.getAbsolutePath())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Enumeration of standard user home directory locations.
-     * These directories are commonly used for storing user-specific files and documents.
-     */
-    public enum HomeDirectory {
-        DESKTOP,
-        DOCUMENTS,
-        DOWNLOADS,
-        MUSIC,
-        VIDEOS,
-        PICTURES
-    }
-
-    /**
-     * Enumeration specifying which part of the parent path should be returned.
-     * Used to control the output format when retrieving parent path information.
-     */
-    public enum ParentPath {
-        PATH,
-        NAME
-    }
-
     /**
      * Normalizes a path string by removing redundant separators and resolving dot notations.
      * This method converts a path to a standard form, making it suitable for further operations.
@@ -75,12 +46,11 @@ public class PathUtils {
      * @throws NullPointerException if the path is {@code null}
      */
     public static String getParent(String path, ParentPath parentPath) {
-        if (isPathRoot(path)) {
+        if (path.equals("/")) {
             return path;
         }
 
         Path pth = Path.of(path);
-
         return switch (parentPath) {
             case PATH -> pth.getParent().toString();
             case NAME -> pth.getParent().getFileName().toString();
@@ -97,11 +67,7 @@ public class PathUtils {
      * @throws NullPointerException if the path is {@code null}
      */
     public static String getName(String path) {
-        if (isPathRoot(path)) {
-            return path;
-        }
-
-        return Path.of(path).getFileName().toString();
+        return path.equals("/") ? "/" : Path.of(path).getFileName().toString();
     }
 
     /**
@@ -134,7 +100,7 @@ public class PathUtils {
      * This method constructs the path by combining the user's home directory
      * with the requested directory name.
      *
-     * <p>Example: For DESKTOP, returns "C:\Users\Username\Desktop" on Windows.</p>
+     * <p>Example: For DESKTOP, returns "/home/Username/Desktop" on Linux.</p>
      *
      * @param homeDirectory the standard home directory to locate
      * @return the absolute path to the requested home directory
@@ -142,6 +108,30 @@ public class PathUtils {
      * @see System#getProperty(String)
      */
     public static String getHomeDirectoryPath(HomeDirectory homeDirectory) {
+        return getHomeDirectoryPath(homeDirectory, true);
+    }
+
+    /**
+     * Returns the full path to a specified standard user home directory,
+     * with control over the separator style used in the resulting path.
+     * The path is built by combining the system user home directory
+     * with the requested directory name.
+     *
+     * <p>When {@code unixPath} is {@code true}, forward slashes (/) are used as separators;
+     * otherwise, backslashes (\) are used.</p>
+     *
+     * @param homeDirectory the standard home directory to locate
+     * @param unixPath      if {@code true}, the returned path uses forward slashes;
+     *                      if {@code false}, it uses backslashes
+     * @return the absolute path to the requested home directory using the chosen separator style
+     * @throws NullPointerException if the homeDirectory is {@code null}
+     */
+    public static String getHomeDirectoryPath(HomeDirectory homeDirectory, boolean unixPath) {
+        if (unixPath) {
+            return "%s/%s".formatted(System.getProperty("user.home"),
+                    StringUtils.capitalize(homeDirectory.toString().toLowerCase()));
+        }
+
         return "%s\\%s".formatted(System.getProperty("user.home"),
                 StringUtils.capitalize(homeDirectory.toString().toLowerCase()));
     }
