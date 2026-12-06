@@ -1,5 +1,7 @@
 package com.emperor.nekron.libs.file;
 
+import com.emperor.nekron.libs.file.enums.FileTimeOption;
+import com.emperor.nekron.libs.file.enums.TimeAttribute;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.apache.commons.io.FileUtils;
@@ -15,8 +17,10 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
 import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFilePermission;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Set;
 
 /**
  * Represents a filesystem entry (file or directory) with comprehensive
@@ -33,7 +37,7 @@ import java.util.Date;
  *
  * @author Mehdi Lavasani (zenDEv2)
  * @version 2.0
- * @since 17
+ * @since 21
  */
 @Data
 @AllArgsConstructor
@@ -48,22 +52,6 @@ public class FilesystemEntry {
             case CREATE -> attrs.creationTime();
             case ACCESS -> attrs.lastAccessTime();
         };
-    }
-
-    /**
-     * Specifies which component of a file timestamp should be retrieved.
-     * Used to extract date or time portions from modification, access, or creation times.
-     */
-    public enum FileTimeOption {
-        MODIFY_DATE, MODIFY_TIME, ACCESS_DATE, ACCESS_TIME, CREATE_DATE, CREATE_TIME
-    }
-
-    /**
-     * Specifies which timestamp attribute to retrieve from a filesystem entry.
-     * Used internally for selecting the appropriate time attribute.
-     */
-    public enum TimeAttribute {
-        MODIFY, CREATE, ACCESS
     }
 
     /**
@@ -143,71 +131,122 @@ public class FilesystemEntry {
     }
 
     /**
-     * Marks this filesystem entry as hidden on Windows systems.
-     * This sets the DOS hidden attribute on the file or directory.
+     * Marks this filesystem entry as hidden on Linux systems.
+     * <p>
+     * A filesystem entry is considered hidden in Linux when its name starts
+     * with a dot (.). This method renames the entry by adding a dot prefix.
      *
      * @return {@code true} if the operation was successful
-     * @throws IOException if an I/O error occurs while setting the attribute
+     * @throws IOException if an I/O error occurs while renaming the entry
      */
     public boolean makeHidden() throws IOException {
-        Files.setAttribute(Path.of(path), "dos:hidden", true);
+        Path source = Path.of(path);
+        Path target = source.resolveSibling(".%s".formatted(source.getFileName()));
+
+        Files.move(source, target);
+        setPath(target.toAbsolutePath().toString());
+
         return true;
     }
 
     /**
-     * Makes this filesystem entry visible on Windows systems.
-     * This removes the DOS hidden attribute from the file or directory.
+     * Makes this filesystem entry visible on Linux systems.
+     * <p>
+     * This method removes the leading dot (.) from the entry name.
      *
      * @return {@code true} if the operation was successful
-     * @throws IOException if an I/O error occurs while setting the attribute
+     * @throws IOException if an I/O error occurs while renaming the entry
      */
     public boolean makeVisible() throws IOException {
-        Files.setAttribute(Path.of(path), "dos:hidden", false);
+        Path source = Path.of(path);
+        String fileName = source.getFileName().toString();
+
+        if (fileName.startsWith(".")) {
+            Path target = source.resolveSibling(fileName.substring(1));
+            Files.move(source, target);
+
+            setPath(target.toAbsolutePath().toString());
+        }
+
         return true;
     }
 
     /**
-     * Marks this filesystem entry as read-only on Windows systems.
-     * This sets the DOS readonly attribute on the file or directory.
+     * Marks this filesystem entry as read-only on Linux systems.
+     * <p>
+     * This removes write permissions from the file or directory
+     * for all permission groups (owner, group, and others).
      *
      * @return {@code true} if the operation was successful
-     * @throws IOException if an I/O error occurs while setting the attribute
+     * @throws IOException if an I/O error occurs while setting permissions
      */
     public boolean makeReadOnly() throws IOException {
-        Files.setAttribute(Path.of(path), "dos:readonly", true);
+        Path target = Path.of(path);
+        Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(target);
+
+        permissions.remove(PosixFilePermission.OWNER_WRITE);
+        permissions.remove(PosixFilePermission.GROUP_WRITE);
+        permissions.remove(PosixFilePermission.OTHERS_WRITE);
+
+        Files.setPosixFilePermissions(target, permissions);
         return true;
     }
 
     /**
-     * Makes this filesystem entry writable on Windows systems.
-     * This removes the DOS readonly attribute from the file or directory.
+     * Makes this filesystem entry writable on Linux systems.
+     * <p>
+     * This adds write permissions for the owner, group, and others
+     * while preserving the existing read and execute permissions.
      *
      * @return {@code true} if the operation was successful
-     * @throws IOException if an I/O error occurs while setting the attribute
+     * @throws IOException if an I/O error occurs while setting permissions
      */
     public boolean makeWritable() throws IOException {
-        Files.setAttribute(Path.of(path), "dos:readonly", false);
+        Path target = Path.of(path);
+
+        Set<PosixFilePermission> permissions =
+                Files.getPosixFilePermissions(target);
+
+        permissions.add(PosixFilePermission.OWNER_WRITE);
+        permissions.add(PosixFilePermission.GROUP_WRITE);
+        permissions.add(PosixFilePermission.OTHERS_WRITE);
+
+        Files.setPosixFilePermissions(target, permissions);
         return true;
     }
 
     /**
-     * Checks if this filesystem entry is hidden on Windows systems.
+     * Checks if this filesystem entry is hidden on Linux systems.
+     * <p>
+     * A filesystem entry is considered hidden if its name starts with a dot (.).
      *
-     * @return {@code true} if the DOS hidden attribute is set
-     * @throws IOException if an I/O error occurs while reading attributes
+     * @return {@code true} if the entry name starts with a dot;
+     *         {@code false} otherwise
      */
-    public boolean isHidden() throws IOException {
-        return Files.readAttributes(Path.of(path), DosFileAttributes.class).isHidden();
+    public boolean isHidden() {
+        Path target = Path.of(path);
+        Path fileName = target.getFileName();
+
+        return fileName != null && fileName.toString().startsWith(".");
     }
 
     /**
-     * Checks if this filesystem entry is read-only on Windows systems.
+     * Checks if this filesystem entry is read-only on Linux systems.
+     * <p>
+     * An entry is considered read-only if none of its POSIX permission
+     * groups (owner, group, and others) have write permission.
      *
-     * @return {@code true} if the DOS readonly attribute is set
-     * @throws IOException if an I/O error occurs while reading attributes
+     * @return {@code true} if no write permissions are set;
+     *         {@code false} otherwise
+     * @throws IOException if an I/O error occurs while reading permissions
      */
     public boolean isReadOnly() throws IOException {
-        return Files.readAttributes(Path.of(path), DosFileAttributes.class).isReadOnly();
+        Set<PosixFilePermission> permissions =
+                Files.getPosixFilePermissions(Path.of(path));
+
+        return !permissions.contains(PosixFilePermission.OWNER_WRITE)
+                && !permissions.contains(PosixFilePermission.GROUP_WRITE)
+                && !permissions.contains(PosixFilePermission.OTHERS_WRITE);
     }
 
     /**
@@ -243,10 +282,10 @@ public class FilesystemEntry {
         Path pth = Path.of(path);
 
         String parentDirPath = pth.getParent().toString();
-        String newPath = parentDirPath + "\\" + newName;
+        String newPath = parentDirPath + "/" + newName;
 
         Files.move(pth, Path.of(newPath), StandardCopyOption.REPLACE_EXISTING);
-        path = newPath;
+        setPath(newPath);
 
         return true;
     }
