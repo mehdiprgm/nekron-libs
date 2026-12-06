@@ -1,5 +1,6 @@
 package com.emperor.nekron.libs.file;
 
+import com.emperor.nekron.libs.file.enums.FileType;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -19,32 +20,22 @@ import java.util.List;
  * Apache Commons IO and Java NIO for robust and efficient file handling.</p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 4.0
- * @since 17
+ * @version 5.0
+ * @since 21
  */
 public class FileManager {
-
     /**
-     * Specifies the type of file system entry for filtering operations.
-     * Used to distinguish between regular files and directories during
-     * existence checks, listing, and walking operations.
-     */
-    public enum FileType {
-        FILE,
-        DIRECTORY,
-        ANY
-    }
-
-    /**
-     * Determines whether the specified path is a root directory on the filesystem.
+     * Determines whether the specified path matches the name of a root file store.
      *
-     * @param path the path to check
-     * @return {@code true} if the path is a root directory (e.g., C:\, /),
+     * @param path the path to check against available file store names
+     * @return {@code true} if the specified path matches a file store name;
      * {@code false} otherwise
      */
     public static boolean isRoot(String path) {
-        for (File root : File.listRoots()) {
-            if (root.getAbsolutePath().equalsIgnoreCase(path)) {
+        FileSystem fs = FileSystems.getDefault();
+
+        for (FileStore store : fs.getFileStores()) {
+            if (path.equals(store.name())) {
                 return true;
             }
         }
@@ -314,24 +305,21 @@ public class FileManager {
     }
 
     /**
-     * Creates a symbolic link to the given source path inside the specified
-     * destination directory.
+     * Creates a symbolic link to the specified source path in the destination directory.
      * <p>
-     * The name of the created link matches the file name of the source path.
-     * If a file or link with the same name already exists in the destination
-     * directory, it is removed before the new link is created.
+     * If a symbolic link with the same name already exists in the destination directory,
+     * it will be deleted before creating the new symbolic link.
      *
-     * @param path            the path of the file or directory to link to
-     * @param destinationPath the directory where the symbolic link will be created
-     * @return {@code true} if the shortcut was created successfully
-     * @throws IOException if the link cannot be created or an existing entry
-     *                     cannot be removed
+     * @param path            the source file or directory path
+     * @param destinationPath the destination directory where the symbolic link will be created
+     * @return {@code true} if the symbolic link is successfully created
+     * @throws IOException if an I/O error occurs or the symbolic link cannot be created
      */
     public static boolean createShortcut(String path, String destinationPath) throws IOException {
         Path source = Path.of(path);
         String fileName = source.getFileName().toString();
 
-        Path linkPath = Path.of(destinationPath, fileName);
+        Path linkPath = Path.of(destinationPath, "%s.lnk".formatted(fileName));
 
         Files.deleteIfExists(linkPath);
         Files.createSymbolicLink(linkPath, source.toAbsolutePath());
