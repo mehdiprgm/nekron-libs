@@ -15,8 +15,8 @@ import java.util.List;
  * Each category provides a list of recognized extensions for quick matching.
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @since 21
  * @version 1.0
+ * @since 21
  */
 public class FileExtensions {
     public static final List<String> IMAGE_FILES;
