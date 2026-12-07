@@ -60,18 +60,18 @@
                 </executions>
             </plugin>
 
-            <!--            <plugin>-->
-            <!--                <groupId>org.apache.maven.plugins</groupId>-->
-            <!--                <artifactId>maven-jar-plugin</artifactId>-->
-            <!--                <version>3.4.1</version>-->
-            <!--                <configuration>-->
-            <!--                    <archive>-->
-            <!--                        <manifest>-->
-            <!--                            <mainClass>com.emperor.nekron.lib.terminal.Application</mainClass>-->
-            <!--                        </manifest>-->
-            <!--                    </archive>-->
-            <!--                </configuration>-->
-            <!--            </plugin>-->
+<!--                        <plugin>-->
+<!--                            <groupId>org.apache.maven.plugins</groupId>-->
+<!--                            <artifactId>maven-jar-plugin</artifactId>-->
+<!--                            <version>3.4.1</version>-->
+<!--                            <configuration>-->
+<!--                                <archive>-->
+<!--                                    <manifest>-->
+<!--                                        <mainClass>com.emperor.nekron.libs.terminal.Application</mainClass>-->
+<!--                                    </manifest>-->
+<!--                                </archive>-->
+<!--                            </configuration>-->
+<!--                        </plugin>-->
         </plugins>
     </build>
 
