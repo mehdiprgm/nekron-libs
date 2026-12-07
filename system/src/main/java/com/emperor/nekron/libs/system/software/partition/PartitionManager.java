@@ -1,66 +1,122 @@
+
 package com.emperor.nekron.libs.system.software.partition;
 
-import java.io.File;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
-/**
- * Manages and retrieves information about storage partitions on the system.
- * <p>
- * This class provides functionality to enumerate all available storage volumes
- * (partitions) and gather detailed information about each, including capacity,
- * usage statistics, file system type, and access permissions.
- * </p>
- *
- * @author Mehdi Lavasani (zenDEv2)
- * @version 2.0
- * @since 21
- */
 public class PartitionManager {
+    private static List<String> executeDfCommand() throws IOException, InterruptedException {
+        Process process = new ProcessBuilder("df", "-P", "-T", "-B1")
+                .redirectErrorStream(true)
+                .start();
 
-    /**
-     * Creates a {@code Partition} instance from the given root file.
-     *
-     * @param partitionFile the root file representing the partition
-     * @return a {@code Partition} populated with the partition's details
-     * @throws IOException if the file store information cannot be read
-     */
-    private static Partition createPartition(File partitionFile) throws IOException {
+        List<String> output = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                output.add(line);
+            }
+
+        } catch (IOException exception) {
+            process.destroyForcibly();
+            throw exception;
+        }
+
+        if (!process.waitFor(10, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IOException("df command timed out.");
+        }
+
+        if (process.exitValue() != 0) {
+            throw new IOException("df command failed: " + output);
+        }
+
+        return output;
+    }
+
+    private static Partition createPartition(String line) throws IOException {
+        String[] parts = line.trim().split("\\s+", 7);
+        if (parts.length != 7) {
+            throw new IOException("Invalid df output: " + line);
+        }
+
+        String name = parts[0], fileSystem = parts[1];
+        long totalSpace = Long.parseLong(parts[2]), usedSpace = Long.parseLong(parts[3]),
+                freeSpace = Long.parseLong(parts[4]);
+
+        String mountPoint = parts[6];
+        Path path = Path.of(mountPoint);
+
         return new Partition(
-                partitionFile.getAbsolutePath(),
-                Files.getFileStore(partitionFile.toPath()).type(),
-                partitionFile.getTotalSpace(),
-                partitionFile.getUsableSpace(),
-                partitionFile.getTotalSpace() - partitionFile.getUsableSpace(),
-                partitionFile.canRead(),
-                partitionFile.canWrite()
+                name,
+                fileSystem,
+                mountPoint,
+                totalSpace,
+                freeSpace,
+                usedSpace,
+                Files.isReadable(path),
+                Files.isWritable(path)
         );
     }
 
-    /**
-     * Retrieves the storage partitions available on the system.
-     *
-     * @param mounted if {@code true}, only readable (mounted) partitions are
-     *                returned; if {@code false}, all detected partitions are
-     *                returned regardless of readability
-     * @return a list of partitions matching the requested criteria
-     * @throws IOException if information about a partition cannot be read
-     */
-    public static List<Partition> getPartitions(boolean mounted) throws IOException {
+    public static List<Partition> getPartitions() throws IOException, InterruptedException {
         List<Partition> partitions = new ArrayList<>();
+        List<String> output = executeDfCommand();
 
-        for (File root : File.listRoots()) {
-            if (mounted) {
-                if (root.canRead()) {
-                    partitions.add(createPartition(root));
-                }
-            } else {
-                partitions.add(createPartition(root));
+        for (int i = 1; i < output.size(); i++) {
+            String line = output.get(i).trim();
+
+            if (line.isEmpty()) {
+                continue;
+            }
+
+            try {
+                partitions.add(createPartition(line));
+            } catch (IOException | NumberFormatException exception) {
+                System.err.println("Failed to parse df output: " + line
+                );
             }
         }
 
         return partitions;
+    }
+
+    public static long getStorageTotalSpace() throws IOException, InterruptedException {
+        Process process = new ProcessBuilder("lsblk", "-b", "-d",
+                "-n", "-o", "SIZE",
+                "-e", "7"
+        ).start();
+
+        long totalSpace = 0;
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+
+                if (!line.isEmpty()) {
+                    totalSpace += Long.parseLong(line);
+                }
+            }
+        }
+
+        if (!process.waitFor(10, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IOException("lsblk command timed out.");
+        }
+
+        if (process.exitValue() != 0) {
+            throw new IOException("lsblk command failed.");
+        }
+
+
+        return totalSpace;
     }
 }
