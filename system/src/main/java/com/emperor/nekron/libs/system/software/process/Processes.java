@@ -55,10 +55,15 @@ public class Processes {
      * @throws InterruptedException if the execution thread is interrupted while waiting
      */
     public static KillResult kill(int pid) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder("taskkill.exe", "/PID", String.valueOf(pid), "/F")
-                .redirectErrorStream(true).start();
+        Process process = new ProcessBuilder("kill", "-9", String.valueOf(pid))
+                .redirectErrorStream(true)
+                .start();
 
         int exitCode = process.waitFor();
-        return new KillResult(new String(process.getInputStream().readAllBytes()).trim(), exitCode, exitCode == 0);
+        return new KillResult(
+                new String(process.getInputStream().readAllBytes()).trim(),
+                exitCode,
+                exitCode == 0
+        );
     }
 }
