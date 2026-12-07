@@ -122,7 +122,7 @@ public class Terminal {
      */
     public static void printMessage(MessageType type, Object... objects) {
         for (Object object : objects) {
-            System.out.printf("%s%s%s", type.color(), object, "\u001b[0m");
+            System.out.printf("%s%s%s", type.getColor(), object, "\u001b[0m");
         }
     }
 
