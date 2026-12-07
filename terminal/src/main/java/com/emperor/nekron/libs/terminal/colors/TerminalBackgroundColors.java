@@ -12,7 +12,6 @@ package com.emperor.nekron.libs.terminal.colors;
  * @since 21
  */
 public class TerminalBackgroundColors {
-
     public static final String BG_BLACK = "\u001b[40m";
     public static final String BG_RED = "\u001b[41m";
     public static final String BG_GREEN = "\u001b[42m";
