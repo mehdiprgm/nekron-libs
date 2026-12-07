@@ -1,6 +1,7 @@
 package com.emperor.nekron.libs.system.software;
 
 import com.emperor.nekron.libs.system.software.enums.OpenResult;
+import com.emperor.nekron.libs.system.software.enums.SystemTimeDate;
 import com.emperor.nekron.libs.system.software.records.Uptime;
 import oshi.SystemInfo;
 
@@ -28,20 +29,10 @@ import java.time.format.DateTimeFormatter;
  * </p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 7.0
+ * @version 8.0
  * @since 21
  */
 public class OS {
-
-    /**
-     * Enumeration for selecting system time or date output format.
-     */
-    public enum SystemTimeDate {
-        DATE,
-        TIME,
-        ALL
-    }
-
     /**
      * Retrieves the name of the operating system.
      * <p>
