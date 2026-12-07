@@ -28,7 +28,7 @@ public final class TerminalProvider {
                 local = controller;
 
                 if (local == null) {
-                    controller = local = new WindowsTerminalController();
+                    controller = local = new LinuxTerminalController();
                 }
             }
         }
