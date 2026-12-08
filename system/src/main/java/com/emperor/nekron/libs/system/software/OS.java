@@ -3,6 +3,7 @@ package com.emperor.nekron.libs.system.software;
 import com.emperor.nekron.libs.system.software.enums.OpenResult;
 import com.emperor.nekron.libs.system.software.enums.SystemTimeDate;
 import com.emperor.nekron.libs.system.software.records.Uptime;
+import org.apache.commons.io.file.PathUtils;
 import oshi.SystemInfo;
 
 import java.awt.*;
@@ -134,6 +135,15 @@ public class OS {
      */
     public static String getLanguage() {
         return System.getProperty("user.language");
+    }
+
+    public static String getShell(boolean onlyName) {
+        String shellPath = System.getenv("SHELL");
+        if (onlyName) {
+            return PathUtils.getBaseName(Path.of(shellPath));
+        }
+
+        return shellPath;
     }
 
     /**
