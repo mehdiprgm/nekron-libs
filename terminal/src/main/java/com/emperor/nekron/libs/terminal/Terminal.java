@@ -14,7 +14,7 @@ import java.util.Scanner;
  * cursor movement, key reading, prompts, and window information.
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 12
+ * @version 13
  * @since 21
  */
 public class Terminal {
@@ -208,11 +208,23 @@ public class Terminal {
     /**
      * Prompts the user for a yes/no confirmation.
      *
-     * @param message the message to display
-     * @param repeat  whether to repeat the prompt until a valid answer is entered
+     * @param message      the message to display
+     * @param repeat       whether to repeat the prompt until a valid answer is entered
      * @return {@code true} if the answer is yes, otherwise {@code false}
      */
     public static boolean sure(String message, boolean repeat) {
+        return sure(message, repeat, true);
+    }
+
+    /**
+     * Prompts the user for a yes/no confirmation.
+     *
+     * @param message      the message to display
+     * @param repeat       whether to repeat the prompt until a valid answer is entered
+     * @param waitForEnter wait for user to press enter and then process input
+     * @return {@code true} if the answer is yes, otherwise {@code false}
+     */
+    public static boolean sure(String message, boolean repeat, boolean waitForEnter) {
         char ch;
 
         do {
@@ -224,8 +236,13 @@ public class Terminal {
                 }
             }
 
-            ch = Character.toLowerCase((char) TerminalProvider.getController().readKey(true));
-            System.out.println();
+            if (waitForEnter) {
+                String input = new Scanner(System.in).nextLine();
+                ch = input.isEmpty() ? '\0' : input.charAt(0);
+            } else {
+                ch = Character.toLowerCase((char) TerminalProvider.getController().readKey(true));
+                System.out.println();
+            }
 
             if (ch == 'y') {
                 return true;
@@ -233,7 +250,6 @@ public class Terminal {
                 return false;
             }
         } while (repeat);
-
         return false;
     }
 
