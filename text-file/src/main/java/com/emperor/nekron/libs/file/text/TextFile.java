@@ -1,5 +1,7 @@
 package com.emperor.nekron.libs.file.text;
 
+import com.emperor.nekron.libs.file.text.enums.CountItem;
+import com.emperor.nekron.libs.file.text.enums.ReadMethod;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -20,32 +22,13 @@ import java.util.stream.Stream;
  * truncating content, and performing replace operations.
  *
  * @author Mehdi Lavasani (zenDEv2)
+ * @version 8.0
  * @since 21
- * @version 7.0
  */
 @Data
 @AllArgsConstructor
 public class TextFile {
     private String filePath;
-
-    /**
-     * Defines the types of countable items in a text file.
-     */
-    public enum CountItem {
-        WORD,
-        CHARACTER,
-        LINE,
-        EMPTY_LINE
-    }
-
-    /**
-     * Defines the methods for reading content from a text file.
-     */
-    public enum ReadMethod {
-        FIRST_LINE,
-        LAST_LINE,
-        ENTIRE_FILE
-    }
 
     /**
      * Reads the entire content of the file as a string.
@@ -71,7 +54,7 @@ public class TextFile {
     /**
      * Reads the file content using the specified read method and order.
      *
-     * @param method the read method to use (FIRST_LINE, LAST_LINE, or ENTIRE_FILE)
+     * @param method  the read method to use (FIRST_LINE, LAST_LINE, or ENTIRE_FILE)
      * @param reverse if true, the content is read in reverse order (for ENTIRE_FILE method)
      * @return the file content according to the specified method and order
      * @throws IOException if an I/O error occurs while reading the file
@@ -115,8 +98,8 @@ public class TextFile {
     /**
      * Writes content to the file with optional append mode.
      *
-     * @param append if true, content is appended to the end of the file;
-     *               if false, the file is overwritten
+     * @param append  if true, content is appended to the end of the file;
+     *                if false, the file is overwritten
      * @param content the objects to write to the file (converted to string)
      * @return true if the write operation was successful
      * @throws IOException if an I/O error occurs while writing to the file
@@ -170,9 +153,9 @@ public class TextFile {
     /**
      * Searches for a key string within the file and returns the count of occurrences.
      *
-     * @param key the search string
+     * @param key           the search string
      * @param caseSensitive if true, the search is case-sensitive
-     * @param wholeWord if true, only whole word matches are counted
+     * @param wholeWord     if true, only whole word matches are counted
      * @return the number of occurrences found
      * @throws IOException if an I/O error occurs while reading the file
      */
@@ -200,21 +183,24 @@ public class TextFile {
     /**
      * Counts the specified item type in the file.
      *
-     * @param item the type of item to count (WORD, CHARACTER, LINE, or EMPTY_LINE)
+     * @param item the type of item to count (WORD, CHARACTER, LINE, EMPTY_LINE or FILLED_LINES)
      * @return the total count of the specified item
      * @throws IOException if an I/O error occurs while reading the file
      */
     public int count(CountItem item) throws IOException {
         int words = 0, characters = 0;
         int lines = 0, emptyLines = 0;
+        int filledLines = 0;
 
         try (Stream<String> stream = Files.lines(Path.of(filePath), StandardCharsets.UTF_8)) {
             for (String line : (Iterable<String>) stream::iterator) {
                 lines++;
                 characters += line.length() + 1;
 
-                if (line.trim().isEmpty()) {
+                if (line.trim().isBlank()) {
                     emptyLines++;
+                } else {
+                    filledLines++;
                 }
 
                 words += line.trim().isEmpty() ? 0 : line.trim().split("\\s+").length;
@@ -226,6 +212,7 @@ public class TextFile {
             case CHARACTER -> characters;
             case LINE -> lines;
             case EMPTY_LINE -> emptyLines;
+            case FILLED_LINES -> filledLines;
         };
     }
 
@@ -243,10 +230,10 @@ public class TextFile {
     /**
      * Replaces all occurrences of a key string with a new value in the file.
      *
-     * @param key the string to search for
-     * @param newValue the string to replace the key with
+     * @param key           the string to search for
+     * @param newValue      the string to replace the key with
      * @param caseSensitive if true, the search is case-sensitive
-     * @param wholeWord if true, only whole word matches are replaced
+     * @param wholeWord     if true, only whole word matches are replaced
      * @return true if the replace operation was successful
      * @throws IOException if an I/O error occurs while processing the file
      */
