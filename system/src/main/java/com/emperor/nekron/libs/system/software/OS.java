@@ -137,6 +137,12 @@ public class OS {
         return System.getProperty("user.language");
     }
 
+    /**
+     * Retrieves the current user's default shell from the environment variables.
+     *
+     * @param onlyName if {@code true}, returns only the shell name; otherwise, returns the full shell path.
+     * @return the shell name or full shell path, depending on the specified option.
+     */
     public static String getShell(boolean onlyName) {
         String shellPath = System.getenv("SHELL");
         if (onlyName) {
