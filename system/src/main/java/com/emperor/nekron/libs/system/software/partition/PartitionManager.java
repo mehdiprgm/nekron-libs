@@ -1,4 +1,3 @@
-
 package com.emperor.nekron.libs.system.software.partition;
 
 import java.io.BufferedReader;
@@ -10,6 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Provides utilities for querying storage partitions and total storage space
+ * on the host system.
+ *
+ * @author Mehdi Lavasani (zenDEv2)
+ * @since 25
+ * @version 1.0
+ */
 public class PartitionManager {
     private static List<String> executeDfCommand() throws IOException, InterruptedException {
         Process process = new ProcessBuilder("df", "-P", "-T", "-B1")
@@ -66,6 +73,13 @@ public class PartitionManager {
         );
     }
 
+    /**
+     * Retrieves the list of storage partitions currently available on the system.
+     *
+     * @return a list of {@code Partition} objects representing the detected partitions
+     * @throws IOException          if the underlying system command fails or its output cannot be read
+     * @throws InterruptedException if the operation is interrupted while waiting for the system command
+     */
     public static List<Partition> getPartitions() throws IOException, InterruptedException {
         List<Partition> partitions = new ArrayList<>();
         List<String> output = executeDfCommand();
@@ -88,6 +102,14 @@ public class PartitionManager {
         return partitions;
     }
 
+    /**
+     * Calculates the total storage space across all physical block devices on the system,
+     * expressed in bytes.
+     *
+     * @return the total storage space in bytes
+     * @throws IOException          if the underlying system command fails or its output cannot be read
+     * @throws InterruptedException if the operation is interrupted while waiting for the system command
+     */
     public static long getStorageTotalSpace() throws IOException, InterruptedException {
         Process process = new ProcessBuilder("lsblk", "-b", "-d",
                 "-n", "-o", "SIZE",
