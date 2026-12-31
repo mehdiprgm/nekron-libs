@@ -14,6 +14,8 @@ A set of ready-to-use tools across various domains that enable developers to bui
 - Access software and hardware information
 - Print text, tables and interperate commands in terminal
 - Easily manage text files (read, write, search, etc...)
+- Connect to popular databases (sqlite, mariadb, ...)
+- Convert byte units to other units and make them readable
 
 
 ## Deployment
