@@ -1,5 +1,7 @@
 package com.emperor.nekron.libs.swing.dialog.file;
 
+import com.emperor.nekron.libs.swing.dialog.file.enums.FileSelect;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -22,7 +24,7 @@ import java.util.List;
  *
  * @author Mehdi Lavasani (zenDEv2)
  * @since 21
- * @version 2.0
+ * @version 3.0
  */
 @Data
 public class FileChooser {
@@ -58,15 +60,6 @@ public class FileChooser {
     }
 
     /**
-     * Enumeration for specifying file selection mode in the chooser dialog.
-     */
-    public enum FileSelect {
-        ALL,
-        DIRECTORY,
-        FILE
-    }
-
-    /**
      * Constructs a new FileChooser with default settings.
      * Default configuration:
      * <ul>
@@ -80,18 +73,6 @@ public class FileChooser {
     }
 
     /**
-     * Constructs a new FileChooser with the specified filters.
-     * <p>
-     * Multiple selection is disabled by default.
-     * </p>
-     *
-     * @param filters The list of file filters to apply
-     */
-    public FileChooser(List<FileNameExtensionFilter> filters) {
-        this(filters, false);
-    }
-
-    /**
      * Constructs a new FileChooser with the specified filters and selection mode.
      *
      * @param filters           The list of file filters to apply
@@ -101,7 +82,6 @@ public class FileChooser {
         this.filters = filters;
         this.multipleSelection = multipleSelection;
     }
-
 
     /**
      * Displays an open file dialog with default settings.
