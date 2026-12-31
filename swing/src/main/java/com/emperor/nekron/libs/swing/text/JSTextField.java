@@ -1,7 +1,10 @@
 package com.emperor.nekron.libs.swing.text;
 
+import com.emperor.nekron.libs.swing.text.enums.PopupMenuLanguage;
+import com.emperor.nekron.libs.swing.text.enums.TextInputType;
 import com.emperor.nekron.libs.swing.text.interfaces.NumberListener;
 import com.emperor.nekron.libs.swing.text.interfaces.TextListener;
+import org.jdesktop.swingx.prompt.PromptSupport;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
@@ -25,29 +28,10 @@ import java.util.Arrays;
  * It simplifies the process of adding standard editing actions and custom behavior to text fields.</p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 2.0
+ * @version 3.0
  * @since 21
  */
 public class JSTextField {
-
-    /**
-     * Defines the permitted input types for the text component.
-     * This enumeration is used to enforce validation rules on user input.
-     */
-    public enum TextInputType {
-        NUMBER,
-        TEXT,
-        ANY
-    }
-
-    /**
-     * Defines the supported languages for the context (popup) menu.
-     * This selection determines the localization of menu items and orientation support.
-     */
-    public enum PopupMenuLanguage {
-        ENGLISH,
-        PERSIAN
-    }
 
     /**
      * Sets a character limit on the specified text component.
@@ -261,5 +245,29 @@ public class JSTextField {
                 }
             }
         });
+    }
+
+    /**
+     * Sets a prompt (placeholder text) and focus behavior on the given text component
+     * using the SwingX {@code PromptSupport} utility.
+     *
+     * @param textField     the text component to apply the prompt to
+     * @param focusBehavior the focus behavior that controls when the prompt is shown or hidden
+     * @param prompt        the prompt text to display
+     */
+    public static void setPromptByJDesktop(JTextComponent textField, PromptSupport.FocusBehavior focusBehavior, String prompt) {
+        PromptSupport.setPrompt(prompt, textField);
+        PromptSupport.setFocusBehavior(focusBehavior, textField);
+    }
+
+    /**
+     * Sets a placeholder text on the given text component using the FlatLaf
+     * {@code JTextField.placeholderText} client property.
+     *
+     * @param textField the text component to apply the placeholder to
+     * @param prompt    the placeholder text to display
+     */
+    public static void setPromptByFlatLaf(JTextComponent textField, String prompt) {
+        textField.putClientProperty("JTextField.placeholderText", prompt);
     }
 }
