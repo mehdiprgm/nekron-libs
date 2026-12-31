@@ -3,6 +3,9 @@ package com.emperor.nekron.libs.system.hardware;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Provides hardware-level CPU information for the system.
  * <p>
@@ -12,7 +15,7 @@ import oshi.hardware.CentralProcessor;
  * </p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 1.0
+ * @version 2.0
  * @since 21
  */
 public class CPU {
@@ -126,5 +129,26 @@ public class CPU {
      */
     public static int getNumberOfLogicalCores() {
         return processor.getLogicalProcessorCount();
+    }
+
+    /**
+     * Returns general information about the processor.
+     * <p>
+     * The returned map contains the processor name, vendor, model, stepping,
+     * processor ID, microarchitecture, and the number of physical and logical cores.
+     *
+     * @return a map of processor information keys to their values
+     */
+    public static Map<String, String> getInformation() {
+        return new HashMap<>() {{
+            put("name", getName());
+            put("vendor", getVendor());
+            put("model", getModel());
+            put("stepping", getStepping());
+            put("processId", getProcessorID());
+            put("microarchitecture", getMicroarchitecture());
+            put("physicalCores", String.valueOf(getNumberOfPhysicalCores()));
+            put("logicalCores", String.valueOf(getNumberOfLogicalCores()));
+        }};
     }
 }

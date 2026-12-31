@@ -5,7 +5,10 @@ import oshi.hardware.GlobalMemory;
 import oshi.hardware.HardwareAbstractionLayer;
 import oshi.hardware.PhysicalMemory;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Provides comprehensive memory information for the system.
@@ -17,7 +20,7 @@ import java.util.List;
  * </p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 3.0
+ * @version 4.0
  * @since 21
  */
 public class Memory {
@@ -107,5 +110,24 @@ public class Memory {
      */
     public static List<PhysicalMemory> getPhysicalMemories() {
         return memory.getPhysicalMemory();
+    }
+
+    /**
+     * Returns information about memory usage.
+     * <p>
+     * The returned map contains the total, used, and free physical memory,
+     * as well as the total, used, and free swap space.
+     *
+     * @return a map of memory information keys to their values
+     */
+    public static Map<String, String> getInformation() {
+        return new HashMap<>() {{
+            put("totalSpace", BigDecimal.valueOf(getTotalSpace()).toPlainString());
+            put("usedSpace", BigDecimal.valueOf(getUsedSpace()).toPlainString());
+            put("freeSpace", BigDecimal.valueOf(getFreeSpace()).toPlainString());
+            put("swapTotalSpace", BigDecimal.valueOf(getSwapTotalSpace()).toPlainString());
+            put("swapUsedSpace", BigDecimal.valueOf(getSwapUsedSpace()).toPlainString());
+            put("swapFreeSpace", BigDecimal.valueOf(getSwapFreeSpace()).toPlainString());
+        }};
     }
 }

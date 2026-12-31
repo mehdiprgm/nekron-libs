@@ -4,6 +4,9 @@ import oshi.SystemInfo;
 import oshi.hardware.Baseboard;
 import oshi.hardware.HardwareAbstractionLayer;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Provides access to motherboard (baseboard) hardware information.
  * <p>
@@ -19,7 +22,7 @@ import oshi.hardware.HardwareAbstractionLayer;
  * </p>
  *
  * @author Mehdi Lavasani (zenDEv2)
- * @version 1.0
+ * @version 2.0
  * @since 21
  */
 public class Motherboard {
@@ -76,5 +79,22 @@ public class Motherboard {
      */
     public static String getSerialNumber() {
         return motherboard.getSerialNumber();
+    }
+
+    /**
+     * Returns information about the baseboard (motherboard).
+     * <p>
+     * The returned map contains the manufacturer, model, version, and serial number
+     * of the baseboard.
+     *
+     * @return a map of baseboard information keys to their values
+     */
+    public static Map<String, String> getInformation() {
+        return new HashMap<>() {{
+            put("manufacturer", getManufacturer());
+            put("model", getModel());
+            put("version", getVersion());
+            put("serialNumber", getSerialNumber());
+        }};
     }
 }
