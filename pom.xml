@@ -10,6 +10,8 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>byte-unit-converter</module>
+        <module>database-connection</module>
         <module>files</module>
         <module>log-manager</module>
         <module>notification</module>
