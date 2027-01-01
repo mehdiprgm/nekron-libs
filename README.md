@@ -16,6 +16,7 @@ A set of ready-to-use tools across various domains that enable developers to bui
 - Easily manage text files (read, write, search, etc...)
 - Connect to popular databases (sqlite, mariadb, ...)
 - Convert byte units to other units and make them readable
+- Save and load application settings easily in properties file
 
 
 ## Deployment
