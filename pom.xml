@@ -20,6 +20,7 @@
         <module>system</module>
         <module>terminal</module>
         <module>text-file</module>
+        <module>preferences</module>
     </modules>
 
     <properties>
