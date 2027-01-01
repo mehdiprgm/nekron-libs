@@ -248,6 +248,24 @@ public final class Preferences {
     }
 
     /**
+     * Checks whether the backing preferences file exists and can be read and parsed
+     * as a valid properties file.
+     *
+     * @return {@code true} if the file can be read and parsed successfully,
+     * {@code false} otherwise
+     */
+    public boolean checkHealth() {
+        try (BufferedReader reader = Files.newBufferedReader(state.file)) {
+            Properties properties = new Properties();
+            properties.load(reader);
+
+            return true;
+        } catch (IOException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /**
      * Creates a new editor for staging multiple changes to be applied atomically.
      *
      * @return a new {@code Editor} instance
